@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__LEAD__">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+<header class="hero">
+  <div class="hero-in">
+    <a class="logo" href="https://campus.sfc.or.kr/" aria-label="SFC">__SFC__</a>
+    <span class="wm" aria-label="학생신앙운동">__HAK__</span>
+    <nav class="tabs" aria-label="대회 구분">__TABS__</nav>
+    <h1>__H1__</h1>
+    <p>__LEAD__</p>
+  </div>
+</header>
+  <div class="bar" id="bar">
+    <div class="chips" id="chips" aria-label="대회 선택"></div>
+    <div class="meta">
+      <span><b id="count">0</b>개 대회</span>
+      <div class="fees" role="group" aria-label="입회비">
+        <button class="fee on" data-f="all">전체</button><button class="fee" data-f="set">입회비 확정</button><button class="fee" data-f="tbd">미정</button>
+      </div>
+    </div>
+  </div>
+
+<div class="dock"><div class="dock-in">
+  <a class="btn white" href="https://www.instagram.com/sfc.movement/" target="_blank" rel="noopener" aria-label="학생신앙운동 공식 인스타그램 열기">공식 계정</a>
+  <a class="btn navy" href="https://www.instagram.com/76th_with_hope_toward_home/" target="_blank" rel="noopener" aria-label="전국위원 공식 인스타그램 열기">전국위원</a>
+  <button class="btn teal" type="button" data-edit-req data-type="__TYPE__">수정요청</button>
+</div></div>
+</aside>
+<div class="wrap">
+
+  <section class="mapbox" id="mapbox" aria-label="대회 지도">
+    <div class="map-head"><h2>지도에서 대회 찾기</h2><p>핀을 누르면 그 지역 대회만 보여요. 한 번 더 누르면 전체로 돌아가요.</p></div>
+    <div class="map__MAPCLS__" id="map"><img src="__MAP__" alt="SFC 지역 지도" width="840" height="1053"></div>
+    <div class="join">
+      <div class="join-txt"><b>바뀐 정보가 있나요?</b><small class="join-short">확인 후 바로 반영할게요</small><span>일정·장소·강사·입회비가 바뀌었거나 틀린 곳이 있다면 알려 주세요. 담당자가 확인한 뒤 사이트에 반영합니다.</span></div>
+      <ol class="join-steps">
+        <li><i>1</i><div><b>수정요청 작성</b><span>대회 카드의 수정요청을 누르면 대회명이 미리 채워져요</span></div></li>
+        <li><i>2</i><div><b>담당자 확인</b><span>보내 주신 내용을 담당자가 확인해요</span></div></li>
+        <li><i>3</i><div><b>사이트 반영</b><span>확인된 정보는 이 페이지에 바로 반영돼요</span></div></li>
+      </ol>
+      <button class="btn primary" type="button" data-edit-req data-type="__TYPE__">수정요청 하기</button>
+    </div>
+  </section>
+
+  <main id="list">
+    <div class="group-head"><h2 id="listTitle">전체 대회 <small id="listCount"></small></h2><button class="reset" id="reset" hidden>전체 보기</button></div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" hidden><p>조건에 맞는 대회가 없어요.</p><button type="button" id="emptyReset">전체 보기</button></div>
+    __NOTE__
+  </main>
+
+  <footer>
+    <div class="fw" aria-label="Student For Christ">__SFCW__</div>
+    SFC 겨울대회 전국 현황<br>
+    자료 기준일 __DATE__
+  </footer>
+</div>
+</div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<script src="edit-request.js"></script>
+<script>
+const PAGE = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isTbd = e => e.fee === '미정';
+const state = {id: null, f: 'all'};
+const EV = PAGE.events;
+
+// 칩
+$('chips').innerHTML = `<button class="chip on" data-id="">전체</button>` + EV.map(e => `<button class="chip" data-id="${esc(e.id)}">${esc(e.short)}</button>`).join('');
+$('chips').addEventListener('click', ev => { const c = ev.target.closest('.chip'); if (!c) return; pick(c.dataset.id || null); if (state.id && innerWidth < 1000) toList(); });
+
+// 지도 핀
+const mapEl = $('map'), tip = $('tip');
+EV.forEach(e => {
+  const b = document.createElement('button');
+  b.className = 'pin d-' + (e.dir || 'u'); b.style.left = e.x + '%'; b.style.top = e.y + '%'; b.dataset.id = e.id;
+  b.setAttribute('aria-label', e.region);
+  b.innerHTML = `<i></i><span>${esc(e.short)}</span>`;
+  b.onclick = () => { pick(state.id === e.id ? null : e.id); if (state.id) toList(); };
+  if (!PAGE.labels) {
+    b.addEventListener('pointerenter', p => { if (p.pointerType !== 'mouse') return; const r = b.getBoundingClientRect(); tip.textContent = e.region; tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = (r.top + scrollY) + 'px'; tip.classList.add('show'); });
+    b.addEventListener('pointerleave', () => tip.classList.remove('show'));
+  }
+  mapEl.appendChild(b);
+});
+
+// 카드
+const row = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : (k === '특강' ? '' : `<dt>${k}</dt><dd class="dim">${esc(v || '미정')}</dd>`);
+$('cards').innerHTML = EV.map(e => `<article class="card${isTbd(e) ? ' tbd' : ''}" id="card-${esc(e.id)}" data-id="${esc(e.id)}">
+  <div class="card-top"><div><h3 class="name">${esc(e.region)}</h3></div><span class="badge ${isTbd(e) ? 'no' : 'yes'}">입회비 ${isTbd(e) ? '미정' : '확정'}</span></div>
+  <dl class="info">${row('일시', e.date)}${row('장소', e.place)}${row('주강사', e.speaker)}${'special' in e ? row('특강', e.special) : ''}${row('입회비', e.fee)}${row('담당', e.staff)}</dl>
+  ${e.instagram && e.instagram.length ? `<div class="ig"><span class="ig-t">Instagram</span><div class="ig-list">${e.instagram.map(a => `<a href="https://www.instagram.com/${esc(a.handle)}/" target="_blank" rel="noopener" aria-label="${esc(a.label)} 인스타그램 열기"><b>${esc(a.label)}</b>@${esc(a.handle)}</a>`).join('')}</div></div>` : (e.ig_note ? `<div class="ig"><span class="ig-t">Instagram</span><span class="ig-none">${esc(e.ig_note)}</span></div>` : '')}
+  <div class="actions"><button class="btn ghost to-map" type="button">지도에서 보기</button><button class="btn white" type="button" data-edit-req data-type="${esc(PAGE.type)}" data-event="${esc(e.region)}">수정요청</button></div>
+</article>`).join('');
+
+function render() {
+  let n = 0;
+  document.querySelectorAll('.card').forEach(c => {
+    const e = EV.find(x => x.id === c.dataset.id);
+    const ok = (!state.id || state.id === e.id) && (state.f === 'all' || (state.f === 'tbd') === isTbd(e));
+    c.hidden = !ok; if (ok) n++;
+  });
+  $('count').textContent = n; $('listCount').textContent = n + '개';
+  const sel = EV.find(x => x.id === state.id);
+  $('listTitle').firstChild.textContent = sel ? sel.short + ' ' : (state.f === 'all' ? '전체 대회 ' : state.f === 'set' ? '입회비 확정 ' : '입회비 미정 ');
+  $('reset').hidden = !(state.id || state.f !== 'all');
+  $('empty').hidden = n > 0;
+}
+function pick(id) {
+  state.id = id;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', (c.dataset.id || null) === id));
+  document.querySelectorAll('.pin').forEach(p => p.classList.toggle('on', p.dataset.id === id));
+  mapEl.classList.toggle('picked', !!id);
+  const on = document.querySelector('.chip.on'); if (on && innerWidth < 1000) $('chips').scrollTo({left: on.offsetLeft - 16, behavior: 'smooth'});
+  render();
+}
+function setFee(f) { state.f = f; document.querySelectorAll('.fee').forEach(b => b.classList.toggle('on', b.dataset.f === f)); render(); }
+document.querySelectorAll('.fee').forEach(b => b.onclick = () => setFee(b.dataset.f));
+const resetAll = () => { setFee('all'); pick(null); };
+$('reset').onclick = resetAll; $('emptyReset').onclick = resetAll;
+
+const off = () => innerWidth >= 1000 ? 0 : $('bar').offsetHeight;
+function toList() { scrollTo({top: $('list').getBoundingClientRect().top + scrollY - off() - 6, behavior: 'smooth'}); }
+function toMap() { scrollTo({top: $('mapbox').getBoundingClientRect().top + scrollY - off() - 6, behavior: 'smooth'}); }
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.to-map'); if (!b) return;
+  const id = b.closest('.card').dataset.id;
+  document.querySelectorAll('.pin').forEach(p => p.classList.toggle('on', p.dataset.id === id)); mapEl.classList.add('picked');
+  toMap();
+});
+
+// 모바일: 칩 띠가 위에 붙으면 배경
+const bar = $('bar');
+const stick = () => bar.classList.toggle('stuck', innerWidth < 1000 && bar.getBoundingClientRect().top <= 0);
+addEventListener('scroll', stick, {passive: true}); stick();
+render();
+</script>
+</body>
+</html>

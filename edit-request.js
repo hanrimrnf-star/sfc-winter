@@ -21,15 +21,8 @@ window.EDIT_FORM = {
   otherIsInput: false  // '기타'가 폼에서 '기타(직접 입력)' 옵션이면 true
 };
 
-/* 카드·상단의 '✎ 수정요청' 버튼 → 수정요청 페이지로 이동 (대회 정보 자동 입력) */
+/* 카드·안내 띠의 '수정요청' 버튼 (디자인은 src/site.css) → 수정요청 페이지로 이동 (대회 정보 자동 입력) */
 (function () {
-  var css = document.createElement("style");
-  css.textContent =
-    ".edit-req{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:9px 13px;border:1px solid #f0c9d2;border-radius:11px;background:#fff6f8;color:#a62e48;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;transition:.18s}" +
-    ".edit-req:hover{background:#ffeef2;border-color:#e95d78;transform:translateY(-1px)}" +
-    ".card-actions{display:flex;gap:8px;align-items:stretch;margin-top:14px}.card-actions .back-map{margin-top:0;flex:1}" +
-    ".edit-req.head{border-radius:999px;padding:9px 15px;background:#fff;border-color:#e1c7df}";
-  document.head.appendChild(css);
 
   // 캡처 단계에서 처리해 카드 클릭(선택) 동작과 겹치지 않게 함
   document.addEventListener("click", function (ev) {
