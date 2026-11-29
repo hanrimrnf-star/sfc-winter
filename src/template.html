@@ -26,9 +26,6 @@ __CSS__
     <div class="chips" id="chips" aria-label="대회 선택"></div>
     <div class="meta">
       <span><b id="count">0</b>개 대회</span>
-      <div class="fees" role="group" aria-label="입회비">
-        <button class="fee on" data-f="all">전체</button><button class="fee" data-f="set">입회비 확정</button><button class="fee" data-f="tbd">미정</button>
-      </div>
     </div>
   </div>
 
@@ -75,8 +72,7 @@ __CSS__
 const PAGE = __DATA__;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isTbd = e => e.fee === '미정';
-const state = {id: null, f: 'all'};
+const state = {id: null};
 const EV = PAGE.events;
 
 // 칩
@@ -100,8 +96,8 @@ EV.forEach(e => {
 
 // 카드
 const row = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : (k === '특강' ? '' : `<dt>${k}</dt><dd class="dim">${esc(v || '미정')}</dd>`);
-$('cards').innerHTML = EV.map(e => `<article class="card${isTbd(e) ? ' tbd' : ''}" id="card-${esc(e.id)}" data-id="${esc(e.id)}">
-  <div class="card-top"><div><h3 class="name">${esc(e.region)}</h3></div><span class="badge ${isTbd(e) ? 'no' : 'yes'}">입회비 ${isTbd(e) ? '미정' : '확정'}</span></div>
+$('cards').innerHTML = EV.map(e => `<article class="card" id="card-${esc(e.id)}" data-id="${esc(e.id)}">
+  <div class="card-top"><div><h3 class="name">${esc(e.region)}</h3></div></div>
   <dl class="info">${row('일시', e.date)}${row('장소', e.place)}${row('주강사', e.speaker)}${'special' in e ? row('특강', e.special) : ''}${row('입회비', e.fee)}${row('담당', e.staff)}</dl>
   ${e.instagram && e.instagram.length ? `<div class="ig"><span class="ig-t">Instagram</span><div class="ig-list">${e.instagram.map(a => `<a href="https://www.instagram.com/${esc(a.handle)}/" target="_blank" rel="noopener" aria-label="${esc(a.label)} 인스타그램 열기"><b>${esc(a.label)}</b>@${esc(a.handle)}</a>`).join('')}</div></div>` : (e.ig_note ? `<div class="ig"><span class="ig-t">Instagram</span><span class="ig-none">${esc(e.ig_note)}</span></div>` : '')}
   <div class="actions"><button class="btn ghost to-map" type="button">지도에서 보기</button><button class="btn white" type="button" data-edit-req data-type="${esc(PAGE.type)}" data-event="${esc(e.region)}">수정요청</button></div>
@@ -111,13 +107,13 @@ function render() {
   let n = 0;
   document.querySelectorAll('.card').forEach(c => {
     const e = EV.find(x => x.id === c.dataset.id);
-    const ok = (!state.id || state.id === e.id) && (state.f === 'all' || (state.f === 'tbd') === isTbd(e));
+    const ok = !state.id || state.id === e.id;
     c.hidden = !ok; if (ok) n++;
   });
   $('count').textContent = n; $('listCount').textContent = n + '개';
   const sel = EV.find(x => x.id === state.id);
-  $('listTitle').firstChild.textContent = sel ? sel.short + ' ' : (state.f === 'all' ? '전체 대회 ' : state.f === 'set' ? '입회비 확정 ' : '입회비 미정 ');
-  $('reset').hidden = !(state.id || state.f !== 'all');
+  $('listTitle').firstChild.textContent = sel ? sel.short + ' ' : '전체 대회 ';
+  $('reset').hidden = !state.id;
   $('empty').hidden = n > 0;
 }
 function pick(id) {
@@ -128,9 +124,7 @@ function pick(id) {
   const on = document.querySelector('.chip.on'); if (on && innerWidth < 1000) $('chips').scrollTo({left: on.offsetLeft - 16, behavior: 'smooth'});
   render();
 }
-function setFee(f) { state.f = f; document.querySelectorAll('.fee').forEach(b => b.classList.toggle('on', b.dataset.f === f)); render(); }
-document.querySelectorAll('.fee').forEach(b => b.onclick = () => setFee(b.dataset.f));
-const resetAll = () => { setFee('all'); pick(null); };
+const resetAll = () => pick(null);
 $('reset').onclick = resetAll; $('emptyReset').onclick = resetAll;
 
 const off = () => innerWidth >= 1000 ? 0 : $('bar').offsetHeight;
